@@ -9,7 +9,7 @@ interface NavbarProps {
 
 const navItems = ["Main", "About"];
 
-export default function Navbar({ page, setPage }: NavbarProps) {
+export default function NavbarPreset({ page, setPage }: NavbarProps) {
   return (
     <Box>
       <AppBar sx={{ backgroundColor: vars.colors.primary }}>

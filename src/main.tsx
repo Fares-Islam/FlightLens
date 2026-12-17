@@ -9,7 +9,7 @@ const root = createRoot(document.getElementById("root")!);
 export const render = () =>
   root.render(
     <StrictMode>
-      <Box sx={{ width: "380px", height: "430px" }}>
+      <Box sx={{ width: "380px", height: "430px", position: "relative" }}>
         <ThemeProvider theme={getTheme()}>
           <App />
         </ThemeProvider>

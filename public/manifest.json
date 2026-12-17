@@ -3,9 +3,12 @@
   "name": "FlightLens",
   "version": "1.0.0",
   "permissions": ["storage"],
+  "host_permissions": ["https://huggingface.co/*", "https://*.hf.co/*", "https://flightlens-server.vercel.app/*"],
   "action": {
-    "default_popup": "index.html",
-    "default_icon": "logo.png"
+    "default_popup": "index.html"
+  },
+  "icons": {
+    "128": "logo.png"
   },
   "background": {
     "service_worker": "chromeApi.js",
@@ -13,7 +16,7 @@
   },
   "content_scripts": [
     {
-      "matches": ["https://*.google.com/travel/flights/*"],
+      "matches": ["https://*.google.com/travel/*"],
       "js": ["chromeApi.js"]
     }
   ]

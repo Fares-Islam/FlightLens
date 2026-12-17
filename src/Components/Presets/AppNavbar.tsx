@@ -1,36 +1,49 @@
-import { AppBar, Button, IconButton, Menu, MenuItem, Toolbar } from "@mui/material";
+import {
+  AppBar,
+  Button,
+  Dialog,
+  DialogActions,
+  DialogContent,
+  DialogTitle,
+  IconButton,
+  Menu,
+  MenuItem,
+  Switch,
+  TextField,
+  Toolbar,
+} from "@mui/material";
 import SettingsIcon from "@mui/icons-material/settings";
-import React from "react";
+import { useRef } from "react";
+import handleClickAway from "../../hooks/handlers/clickAway";
+import handleButtonPopup from "../../hooks/handlers/buttonPopup";
+import sendMail from "../../hooks/apiUsers/sendMail";
+import { handleLocalData } from "../../hooks/handlers/localData";
+import { useSnapshot } from "valtio";
 import { vars } from "../../hooks/vars";
 
-interface NavbarProps {
-  page: string;
-  setPage: (page: string) => void;
-}
+const navbarItems = ["Main", "Data Handling", "About"];
 
-const navItems = ["Main", "Data Handling", "About"];
+export default function Navbar() {
+  const componentVars = useSnapshot(vars);
 
-export default function Navbar({ page, setPage }: NavbarProps) {
-  const [anchorElement, setAnchorElement] = React.useState<null | HTMLElement>(null);
-  const isOpen = Boolean(anchorElement);
+  const settingsButton = useRef<HTMLButtonElement>(null);
+  const settingsMenu = useRef<HTMLDivElement>(null);
 
-  const handleDropdownClick = (event: React.MouseEvent<HTMLElement>) => {
-    setAnchorElement(event.currentTarget);
-  };
-
-  const handleDropdownClose = () => {
-    setAnchorElement(null);
-  };
+  handleClickAway(settingsButton, settingsMenu);
+  handleLocalData({
+    theme: String(componentVars.theme),
+    autoPopup: String(componentVars.autoPopup),
+  });
 
   return (
-    <AppBar sx={{ backgroundColor: vars.colors.primary }}>
+    <AppBar position="static" sx={{ backgroundColor: vars.colors.primary }}>
       <Toolbar sx={{ justifyContent: "center" }}>
-        {navItems.map((item) => (
+        {navbarItems.map((navbarItem) => (
           <Button
-            key={item}
-            onClick={() => setPage(item)}
+            key={navbarItem}
+            onClick={() => (vars.page = navbarItem)}
             sx={{
-              background: `linear-gradient(to right, ${vars.colors.secondary} 0%, ${vars.colors.gradientSecondColor} 50%)`,
+              background: `linear-gradient(to right, ${vars.colors.secondary} 0%, ${vars.colors.tertiary} 50%)`,
               color: vars.colors.text,
               textTransform: "none",
               mx: 1,
@@ -38,7 +51,7 @@ export default function Navbar({ page, setPage }: NavbarProps) {
               borderRadius: "24px",
               fontSize: "12px",
               px: 2,
-              opacity: page === item ? 1 : 0.7,
+              opacity: componentVars.page === navbarItem ? 1 : 0.7,
               transition: "all 0.3s ease",
 
               "&:hover": {
@@ -48,21 +61,93 @@ export default function Navbar({ page, setPage }: NavbarProps) {
               },
             }}
           >
-            {item}
+            {navbarItem}
           </Button>
         ))}
-        <IconButton onClick={handleDropdownClick}>
-          <SettingsIcon
-            sx={{
-              color: "#3d6dac",
-              fontSize: 32,
-            }}
-          />
+        <IconButton
+          onClick={() => handleButtonPopup("isDropdownOpen")}
+          id="settingsButton"
+          ref={settingsButton}
+
+          sx={{
+            color: vars.colors.secondary,
+            borderRadius: "50%",
+            p: "4px",
+            opacity: componentVars.isDropdownOpen ? 1 : 0.7,
+            transform: componentVars.isDropdownOpen ? "translateY(-2px)" : "none",
+            transition: "all 0.3s ease",
+
+            "&:hover": {
+              opacity: 1,
+              transform: "translateY(-2px)",
+              boxShadow: "0 6px 15px rgba(14, 165, 233, 0.4)",
+            },
+          }}
+        >
+          <SettingsIcon sx={{ fontSize: 32 }} />
         </IconButton>
-        <Menu anchorEl={anchorElement} open={isOpen} onClose={handleDropdownClose}>
-          <MenuItem onClick={handleDropdownClose}>temp</MenuItem>
+        <Menu
+          anchorEl={settingsButton.current}
+          open={componentVars.isDropdownOpen}
+          ref={settingsMenu}
+        >
+          <MenuItem disableRipple sx={{ ":hover": { background: "none" }, cursor: "default" }}>
+            Auto Popup
+            <Switch
+              checked={componentVars.autoPopup}
+              onChange={(event) => (vars.autoPopup = event.target.checked)}
+            />
+          </MenuItem>
+          <MenuItem disableRipple sx={{ ":hover": { background: "none" }, cursor: "default" }}>
+            Theme
+            <Switch
+              checked={componentVars.theme}
+              onChange={(event) => (vars.theme = event.target.checked)}
+            />
+          </MenuItem>
+          <MenuItem onClick={() => handleButtonPopup("isFeedbackPopupOpen", "isDropdownOpen")}>
+            Give Feedback
+          </MenuItem>
         </Menu>
       </Toolbar>
+      <Dialog
+        open={componentVars.isFeedbackPopupOpen}
+        onClose={() => (vars.isFeedbackPopupOpen = false)}
+        fullWidth
+        maxWidth="sm"
+      >
+        <DialogTitle sx={{ color: vars.colors.text }}>Submit Feedback</DialogTitle>
+        <DialogContent>
+          <TextField
+            label="Describe your feature request or issue"
+            type="text"
+            maxRows={6}
+            slotProps={{ htmlInput: { maxLength: 500 } }}
+            fullWidth
+            multiline
+            variant="outlined"
+            value={componentVars.feedbackText}
+            onChange={(event) => (vars.feedbackText = event.target.value)}
+            helperText={componentVars.feedbackHelperText}
+          />
+        </DialogContent>
+        <DialogActions>
+          <Button
+            onClick={() => handleButtonPopup("isFeedbackPopupOpen")}
+            sx={{ color: vars.colors.text }}
+          >
+            Cancel
+          </Button>
+          <Button
+            onClick={async () => await sendMail()}
+            variant="contained"
+            disabled={componentVars.isSubmittingFeedback}
+            sx={{ backgroundColor: vars.colors.secondary }}
+          >
+            Submit
+          </Button>
+        </DialogActions>
+      </Dialog>
     </AppBar>
   );
 }

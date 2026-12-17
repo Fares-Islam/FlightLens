@@ -7,7 +7,6 @@ export const getComponentColorOverrides = (): Components<Omit<Theme, "components
       root: {
         marginTop: "8px",
         marginBottom: "8px",
-        
       },
     },
   },
@@ -83,6 +82,34 @@ export const getComponentColorOverrides = (): Components<Omit<Theme, "components
         borderRadius: "16px",
         border: `1px solid ${vars.colors.divider}`,
       },
+    },
+  },
+
+  MuiCard: {
+    styleOverrides: {
+      root: {
+        backgroundColor: vars.colors.menuBg,
+        overflowY: "auto",
+        scrollbarWidth: "thin",
+        scrollbarColor: `${vars.colors.secondary} transparent`,
+      },
+    },
+  },
+
+  MuiLink: {
+    styleOverrides: {
+      root: {
+        color: vars.colors.secondary,
+        textDecorationColor: vars.colors.tertiary,
+      },
+    },
+  },
+
+  MuiTypography: {
+    styleOverrides: {
+      root: {
+        p: 1
+      }
     },
   },
 });

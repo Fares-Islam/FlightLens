@@ -36,7 +36,7 @@ export default function Navbar() {
   });
 
   return (
-    <AppBar sx={{ backgroundColor: vars.colors.primary }}>
+    <AppBar position="static" sx={{ backgroundColor: vars.colors.primary }}>
       <Toolbar sx={{ justifyContent: "center" }}>
         {navbarItems.map((navbarItem) => (
           <Button

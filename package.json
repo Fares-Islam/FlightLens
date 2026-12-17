@@ -30,6 +30,9 @@
     "@emotion/styled": "^11.14.1",
     "@mui/icons-material": "^9.5.0",
     "@mui/material": "^9.5.0",
+    "csv-parse": "^7.0.3",
+    "hyparquet": "^1.33.0",
+    "hyparquet-writer": "^0.18.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "valtio": "^2.3.2"

@@ -1,8 +1,8 @@
-import { Box, CssBaseline, GlobalStyles } from "@mui/material";
+import { Box, CssBaseline } from "@mui/material";
 import Navbar from "./Components/AppNavbar";
 import About from "./Components/Pages/About";
 import DataHandling from "./Components/Pages/DataHandling";
-import Index from "./Components/Pages/Index";
+import Index from "./Components/Pages/Main";
 
 import { useSnapshot } from "valtio";
 import { vars } from "./hooks/vars";
@@ -13,17 +13,11 @@ export default function App() {
   return (
     <>
       <CssBaseline />
-      <GlobalStyles
-        styles={{
-          body: {
-            width: "380px",
-            height: "430px",
-          },
-        }}
-      />
       <Box
         sx={{
-          minHeight: "100%",
+          height: "100%",
+          display: "grid",
+          gridTemplateRows: "auto 1fr auto",
           backgroundImage: `url(${componentVars.theme ? "darkBg.webp" : "lightBg.webp"})`,
           backgroundSize: "cover",
         }}
